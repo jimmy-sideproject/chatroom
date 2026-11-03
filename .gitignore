@@ -1,0 +1,14 @@
+# Runtime chat history and uploaded attachments
+/public-room-data/
+
+# Local credentials and environment files
+.env
+.env.*
+!.env.example
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+
+# Local editor/OS artifacts
+.DS_Store

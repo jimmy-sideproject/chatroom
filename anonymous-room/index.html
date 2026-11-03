@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f6f8fc">
+  <title>公開聊天室</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="header">
+      <div class="mark" aria-hidden="true">聊</div>
+      <h1>公開聊天室</h1>
+      <span class="retention">7 天</span>
+    </header>
+
+    <section class="room" aria-label="公開聊天室訊息">
+      <div id="messages" class="messages" role="log" aria-live="polite" aria-relevant="additions text">
+        <p class="empty">尚無訊息</p>
+      </div>
+    </section>
+
+    <form id="send-form" class="composer">
+      <label class="sr-only" for="message">輸入訊息</label>
+      <textarea id="message" name="message" rows="2" placeholder="輸入訊息…" autocomplete="off"></textarea>
+      <div class="compose-footer">
+        <div class="attach-wrap">
+          <label class="attach-button" for="file" aria-label="附加圖片或檔案" title="附加圖片或檔案">📎</label>
+          <input id="file" class="sr-only" type="file">
+          <span id="file-name" class="file-name" aria-live="polite"></span>
+          <button id="clear-file" class="clear-file" type="button" aria-label="移除附件" hidden>×</button>
+        </div>
+        <span id="status" class="status" role="status"></span>
+        <button id="send" class="send-button" type="submit">送出 <span aria-hidden="true">↗</span></button>
+      </div>
+    </form>
+  </main>
+</body>
+</html>

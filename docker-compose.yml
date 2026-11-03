@@ -1,0 +1,80 @@
+services:
+  public-room:
+    build:
+      context: ./anonymous-room
+    image: vocechat-public-room:local
+    container_name: vocechat-public-room
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8088:8080"
+      - "[::1]:8088:8080"
+    volumes:
+      - ./public-room-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    user: "10001:10001"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=2).read()"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "2"
+
+  https-proxy:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    ports:
+      - "100.67.131.77:8088:443"
+      - "192.168.0.106:8088:443"
+      - "10.20.30.78:8088:443"
+      - "[fd7a:115c:a1e0::3b01:8359]:8088:443"
+    volumes:
+      - /home/jimmy/nextcloud/nginx/vocechat.conf:/etc/nginx/conf.d/default.conf:ro
+      - /home/jimmy/cert-manager/data/certs/services/vocechat:/etc/nginx/tls:ro
+    depends_on:
+      - public-room
+
+  cert-renewer:
+    image: smallstep/step-ca:0.30.2@sha256:a2b17872915c193259b75a5474c398326f41bd199f0842093e52cf4182bc8270
+    restart: unless-stopped
+    healthcheck:
+      disable: true
+    user: "0:0"
+    pid: "service:https-proxy"
+    entrypoint: ["step"]
+    command:
+      - ca
+      - renew
+      - --daemon
+      - --ca-url
+      - https://step-ca:9000
+      - --root
+      - /etc/step/root_ca.crt
+      - --pid
+      - "1"
+      - --signal
+      - "1"
+      - /certs/vocechat.crt
+      - /certs/vocechat.key
+    volumes:
+      - /home/jimmy/cert-manager/data/certs/services/vocechat:/certs
+      - /home/jimmy/cert-manager/data/certs/root_ca.crt:/etc/step/root_ca.crt:ro
+    networks:
+      - pki
+    depends_on:
+      - https-proxy
+
+networks:
+  pki:
+    name: cert-pki
+    external: true
