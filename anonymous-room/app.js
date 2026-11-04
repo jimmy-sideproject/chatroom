@@ -174,16 +174,21 @@ async function refresh() {
 }
 
 fileInput.addEventListener("change", () => {
-  const file = fileInput.files[0];
-  if (file && file.size > maxFileBytes) {
-    statusLine.textContent = "單一檔案不得超過 5 GB。";
+  const files = Array.from(fileInput.files);
+  const oversized = files.find((file) => file.size > maxFileBytes);
+  if (oversized) {
+    statusLine.textContent = `「${oversized.name}」超過單檔 5 GB 限制。`;
     fileInput.value = "";
     fileName.textContent = "";
     clearFile.hidden = true;
     return;
   }
-  fileName.textContent = file ? `${file.name} · ${formatSize(file.size)}` : "";
-  clearFile.hidden = !file;
+  fileName.textContent = files.length
+    ? files.length === 1
+      ? `${files[0].name} · ${formatSize(files[0].size)}`
+      : `已選 ${files.length} 個檔案`
+    : "";
+  clearFile.hidden = !files.length;
   statusLine.textContent = "";
 });
 
@@ -197,28 +202,44 @@ clearFile.addEventListener("click", () => {
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const text = input.value.trim();
-  const file = fileInput.files[0];
-  if ((!text && !file) || send.disabled) return;
-  if (file && file.size > maxFileBytes) {
-    statusLine.textContent = "單一檔案不得超過 5 GB。";
+  const files = Array.from(fileInput.files);
+  if ((!text && !files.length) || send.disabled) return;
+  const oversized = files.find((file) => file.size > maxFileBytes);
+  if (oversized) {
+    statusLine.textContent = `「${oversized.name}」超過單檔 5 GB 限制。`;
     return;
   }
   send.disabled = true;
   statusLine.textContent = "";
   try {
-    const payload = new FormData();
-    payload.set("text", text);
-    if (file) payload.set("file", file, file.name);
-    const response = await fetch("/chat/messages", { method: "POST", body: payload });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || "送出失敗");
-    saveDeleteToken(data.message.id, data.delete_token, data.message.created_at);
+    for (let index = 0; index < files.length; index += 1) {
+      const file = files[index];
+      statusLine.textContent = files.length > 1
+        ? `正在上傳第 ${index + 1}/${files.length} 個檔案…`
+        : "正在上傳…";
+      const payload = new FormData();
+      payload.set("text", index === 0 ? text : "");
+      payload.set("file", file, file.name);
+      const response = await fetch("/chat/messages", { method: "POST", body: payload });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || `「${file.name}」上傳失敗`);
+      saveDeleteToken(data.message.id, data.delete_token, data.message.created_at);
+    }
+    if (!files.length) {
+      const payload = new FormData();
+      payload.set("text", text);
+      const response = await fetch("/chat/messages", { method: "POST", body: payload });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "送出失敗");
+      saveDeleteToken(data.message.id, data.delete_token, data.message.created_at);
+    }
     input.value = "";
     fileInput.value = "";
     fileName.textContent = "";
     clearFile.hidden = true;
     lastSnapshot = "";
     await refresh();
+    statusLine.textContent = "";
   } catch (error) {
     statusLine.textContent = error.message;
   } finally {

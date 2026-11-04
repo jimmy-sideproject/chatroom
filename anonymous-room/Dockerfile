@@ -7,7 +7,7 @@ ENV PYTHONUNBUFFERED=1 \
 
 RUN addgroup -S -g 10001 chat && adduser -S -D -H -u 10001 -G chat chat
 WORKDIR /app
-COPY --chown=10001:10001 server.py index.html app.js styles.css ./
+COPY --chown=10001:10001 server.py index.html app.js styles.css favicon.svg ./
 USER 10001:10001
 EXPOSE 8080
 CMD ["python", "server.py"]

@@ -437,7 +437,7 @@ class Handler(BaseHTTPRequestHandler):
             headers = {"Content-Disposition": f"{disposition}; filename*=UTF-8''{encoded_name}"}
             self._bytes(200, item["media_type"], body, headers)
             return
-        files = {"/": "index.html", "/app.js": "app.js", "/styles.css": "styles.css"}
+        files = {"/": "index.html", "/app.js": "app.js", "/styles.css": "styles.css", "/favicon.svg": "favicon.svg"}
         if path not in files:
             self._json(404, {"error": "找不到頁面。"})
             return
@@ -447,9 +447,12 @@ class Handler(BaseHTTPRequestHandler):
         except OSError:
             self._json(500, {"error": "聊天室暫時無法使用。"})
             return
-        content_type = "text/html; charset=utf-8" if path == "/" else (
-            "text/javascript; charset=utf-8" if path == "/app.js" else "text/css; charset=utf-8"
-        )
+        content_type = {
+            "/": "text/html; charset=utf-8",
+            "/app.js": "text/javascript; charset=utf-8",
+            "/styles.css": "text/css; charset=utf-8",
+            "/favicon.svg": "image/svg+xml",
+        }[path]
         self._bytes(200, content_type, body)
 
     def do_POST(self) -> None:
