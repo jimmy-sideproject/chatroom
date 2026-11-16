@@ -3,40 +3,97 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#f6f8fc">
+  <meta name="theme-color" content="#f7f8fa">
+  <meta name="description" content="免登入的公開聊天室，跨裝置傳送訊息與檔案。">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <title>公開聊天室</title>
   <link rel="stylesheet" href="/styles.css">
+  <title>Drop｜公開聊天室</title>
   <script src="/app.js" defer></script>
 </head>
 <body>
-  <main class="shell">
-    <header class="header">
-      <div class="mark" aria-hidden="true">聊</div>
-      <h1>公開聊天室</h1>
-      <span class="retention">7 天</span>
-    </header>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="聊天室導覽">
+      <a class="brand" href="/" aria-label="Drop 公開聊天室首頁">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none"><path d="M16 4v15m0 0 6-6m-6 6-6-6M6 21v4a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="brand-copy"><strong>Drop</strong><small>公開聊天室</small></span>
+      </a>
 
-    <section class="room" aria-label="公開聊天室訊息">
-      <div id="messages" class="messages" role="log" aria-live="polite" aria-relevant="additions text">
-        <p class="empty">尚無訊息</p>
-      </div>
-    </section>
+      <div class="sidebar-label">公開空間</div>
+      <nav class="room-nav" aria-label="公開頻道">
+        <a class="room-link is-active" href="/" aria-current="page">
+          <span class="hash" aria-hidden="true">#</span>
+          <span>公開聊天室</span>
+        </a>
+      </nav>
 
-    <form id="send-form" class="composer">
-      <label class="sr-only" for="message">輸入訊息</label>
-      <textarea id="message" name="message" rows="2" placeholder="輸入訊息…" autocomplete="off"></textarea>
-      <div class="compose-footer">
-        <div class="attach-wrap">
-          <label class="attach-button" for="file" aria-label="附加圖片或檔案" title="附加圖片或檔案">📎</label>
-          <input id="file" class="sr-only" type="file" multiple>
-          <span id="file-name" class="file-name" aria-live="polite"></span>
-          <button id="clear-file" class="clear-file" type="button" aria-label="移除附件" hidden>×</button>
+      <div class="sidebar-spacer"></div>
+      <section class="privacy-card" aria-label="使用提醒">
+        <span class="privacy-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 20 6v5c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6l8-3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 8v4m0 3h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </span>
+        <strong>公開聊天室</strong>
+        <p>知道連結的人都能查看訊息。內容會在 7 天後自動清除。</p>
+      </section>
+    </aside>
+
+    <main class="chat-panel">
+      <header class="chat-header">
+        <div class="room-heading">
+          <span class="heading-hash" aria-hidden="true">#</span>
+          <div><h1>公開聊天室</h1><p>所有裝置共用同一個聊天室</p></div>
         </div>
-        <span id="status" class="status" role="status"></span>
-        <button id="send" class="send-button" type="submit">送出 <span aria-hidden="true">↗</span></button>
-      </div>
-    </form>
-  </main>
+        <div class="header-actions">
+          <span id="connection" class="connection" data-state="connecting"><span class="connection-dot"></span><span id="connection-label">連線中</span></span>
+          <button id="share-room" class="icon-button share-button" type="button" aria-label="複製聊天室連結" title="複製聊天室連結">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1 0l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1M14 11a5 5 0 0 0-7.1 0l-2 2A5 5 0 0 0 12 20.1l1.1-1.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <span>分享連結</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="chat-tools" aria-label="搜尋與篩選訊息">
+        <label class="search-box" for="search">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <input id="search" type="search" aria-label="搜尋訊息或檔名" placeholder="搜尋訊息或檔名" autocomplete="off">
+          <kbd>⌘ K</kbd>
+        </label>
+        <div class="filters" role="group" aria-label="訊息類型">
+          <button class="filter-button is-active" type="button" data-filter="all" aria-pressed="true">全部</button>
+          <button class="filter-button" type="button" data-filter="image" aria-pressed="false">圖片</button>
+          <button class="filter-button" type="button" data-filter="file" aria-pressed="false">檔案</button>
+        </div>
+      </section>
+
+      <section class="conversation" aria-label="公開聊天室訊息">
+        <div id="messages" class="messages" role="log" aria-live="polite" aria-relevant="additions text">
+          <div class="loading-state"><span class="loading-spinner" aria-hidden="true"></span><span>正在載入訊息…</span></div>
+        </div>
+        <div id="drop-overlay" class="drop-overlay" aria-hidden="true"><div><span class="drop-icon" aria-hidden="true">＋</span><strong>放開即可附加檔案</strong></div></div>
+      </section>
+
+      <form id="send-form" class="composer">
+        <label class="sr-only" for="message">輸入訊息</label>
+        <textarea id="message" name="message" rows="1" placeholder="傳送訊息到 #公開聊天室" autocomplete="off"></textarea>
+        <div id="selected-files" class="selected-files" aria-live="polite"></div>
+        <div class="composer-footer">
+          <div class="composer-tools">
+            <label class="attach-button" for="file" aria-label="附加圖片或檔案" title="附加圖片或檔案">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m8.5 12.5 6.4-6.4a3.2 3.2 0 0 1 4.5 4.5l-8.5 8.5a5 5 0 0 1-7.1-7.1l8.5-8.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </label>
+            <input id="file" class="sr-only" type="file" multiple>
+            <span class="composer-hint">Enter 換行・Ctrl/⌘ + Enter 傳送</span>
+          </div>
+          <span id="status" class="status" role="status" aria-live="polite"></span>
+          <button id="send" class="send-button" type="submit">
+            <span>傳送</span>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m21 3-7.5 18-3.4-7.1L3 10.5 21 3Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="m10.1 13.9 4.5-4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </form>
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </main>
+  </div>
 </body>
 </html>
