@@ -40,7 +40,7 @@ services:
       - "[fd7a:115c:a1e0::3b01:8359]:8088:443"
     volumes:
       - /home/jimmy/nextcloud/nginx/vocechat.conf:/etc/nginx/conf.d/default.conf:ro
-      - /home/jimmy/cert-manager/data/certs/services/vocechat:/etc/nginx/tls:ro
+      - /home/jimmy/code/cert-manager/data/certs/services/vocechat:/etc/nginx/tls:ro
     depends_on:
       - public-room
 
@@ -67,8 +67,8 @@ services:
       - /certs/vocechat.crt
       - /certs/vocechat.key
     volumes:
-      - /home/jimmy/cert-manager/data/certs/services/vocechat:/certs
-      - /home/jimmy/cert-manager/data/certs/root_ca.crt:/etc/step/root_ca.crt:ro
+      - /home/jimmy/code/cert-manager/data/certs/services/vocechat:/certs
+      - /home/jimmy/code/cert-manager/data/certs/root_ca.crt:/etc/step/root_ca.crt:ro
     networks:
       - pki
     depends_on:
